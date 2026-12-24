@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>移动端登录界面 · 原型设计</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-canvas: #f0f2f8;
+      --panel-bg: #ffffff;
+      --text-primary: #1a1d26;
+      --text-secondary: #6b7280;
+      --text-muted: #9ca3af;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-light: #eef2ff;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --success: #10b981;
+      --error: #ef4444;
+      --border: #e5e7eb;
+      --phone-w: 320px;
+      --phone-h: 640px;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-phone: 0 25px 60px -12px rgba(15, 23, 42, 0.25),
+                      0 0 0 1px rgba(15, 23, 42, 0.06);
+      --shadow-card: 0 4px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+
+    /* Canvas layout — one screen */
+    .canvas {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+      height: 100vh;
+      padding: 24px 40px;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 40%, rgba(99, 102, 241, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 60%, rgba(168, 85, 247, 0.06) 0%, transparent 55%),
+        var(--bg-canvas);
+    }
+
+    /* ── Phone frame ── */
+    .phone-wrap {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .phone-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .phone {
+      width: var(--phone-w);
+      height: var(--phone-h);
+      background: #0f0f12;
+      border-radius: 40px;
+      padding: 10px;
+      box-shadow: var(--shadow-phone);
+      position: relative;
+    }
+
+    .phone::before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90px;
+      height: 24px;
+      background: #0f0f12;
+      border-radius: 0 0 16px 16px;
+      z-index: 10;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 32px;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(165deg, #667eea 0%, #764ba2 45%, #f093fb 100%);
+    }
+
+    /* Login screen content */
+    .login-screen {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 52px 24px 28px;
+      position: relative;
+    }
+
+    .login-screen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255,255,255,0.18) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(255,255,255,0.1) 0%, transparent 35%);
+      pointer-events: none;
+    }
+
+    .login-header {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 28px;
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: rgba(255,255,255,0.95);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .logo-icon svg { width: 20px; height: 20px; }
+
+    .logo-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    .login-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .login-subtitle {
+      font-size: 13px;
+      color: rgba(255,255,255,0.75);
+      font-weight: 400;
+    }
+
+    /* Form card */
+    .form-card {
+      position: relative;
+      z-index: 1;
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(20px);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      letter-spacing: 0.01em;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      pointer-events: none;
+      transition: color 0.2s;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      height: 46px;
+      padding: 0 44px 0 42px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: #fafafa;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .input-wrap input::placeholder { color: #c4c9d4; }
+
+    .input-wrap input:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    .input-wrap:focus-within .input-icon { color: var(--accent); }
+
+    .input-wrap input.error {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+    }
+
+    .toggle-pwd {
+      position: absolute;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .toggle-pwd:hover { color: var(--accent); background: var(--accent-light); }
+
+    .field-error {
+      font-size: 11px;
+      color: var(--error);
+      margin-top: 5px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .field-error.show { display: flex; }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .checkbox-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-wrap input { display: none; }
+
+    .checkbox-box {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      background: #fff;
+    }
+
+    .checkbox-wrap input:checked + .checkbox-box {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .checkbox-box svg {
+      width: 11px;
+      height: 11px;
+      color: #fff;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.2s;
+    }
+
+    .checkbox-wrap input:checked + .checkbox-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .checkbox-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .forgot-link {
+      font-size: 12px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .forgot-link:hover { color: var(--accent-hover); }
+
+    .btn-login {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+
+    .btn-login::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn-login:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px var(--accent-glow);
+    }
+
+    .btn-login:hover::after { opacity: 1; }
+
+    .btn-login:active { transform: translateY(0); }
+
+    .btn-login.loading {
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .btn-login .btn-text { transition: opacity 0.2s; }
+    .btn-login.loading .btn-text { opacity: 0; }
+
+    .btn-spinner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn-login.loading .btn-spinner { opacity: 1; }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .form-footer {
+      margin-top: auto;
+      text-align: center;
+      padding-top: 16px;
+    }
+
+    .form-footer p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .form-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Success overlay */
+    .success-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.98);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s;
+      border-radius: 32px;
+    }
+
+    .success-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .success-circle {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .success-circle svg { width: 32px; height: 32px; color: #fff; }
+
+    .success-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .success-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .btn-back {
+      padding: 10px 24px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-back:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(26, 29, 38, 0.92);
+      color: #fff;
+      font-size: 12px;
+      padding: 8px 16px;
+      border-radius: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s;
+      z-index: 30;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── Design spec panel ── */
+    .spec-panel {
+      width: 380px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      background: var(--panel-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .spec-panel::-webkit-scrollbar { width: 4px; }
+    .spec-panel::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+    .spec-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #fafbff 0%, #fff 100%);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    .spec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    .spec-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    .spec-header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .spec-header p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .spec-body { padding: 16px 24px 20px; }
+
+    .spec-section {
+      margin-bottom: 18px;
+    }
+
+    .spec-section:last-child { margin-bottom: 0; }
+
+    .spec-section h3 {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spec-section h3::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .color-swatches {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .swatch-color {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .swatch-label {
+      font-size: 9px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .spec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .spec-list li {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .spec-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 5px;
+      height: 5px;
+      background: var(--accent);
+      border-radius: 50%;
+      opacity: 0.6;
+    }
+
+    .spec-list li strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .interaction-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #f3f4f6;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      cursor: default;
+      transition: all 0.2s;
+    }
+
+    .tag.clickable {
+      cursor: pointer;
+    }
+
+    .tag.clickable:hover {
+      background: var(--accent-light);
+      color: var(--accent);
+      border-color: rgba(99, 102, 241, 0.2);
+    }
+
+    .tag.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .metric {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .metric-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .demo-hint {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      color: #92400e;
+      line-height: 1.5;
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .demo-hint strong { font-weight: 700; }
+
+    /* Responsive fallback */
+    @media (max-width: 900px) {
+      .canvas {
+        flex-direction: column;
+        overflow-y: auto;
+        height: auto;
+        min-height: 100vh;
+        padding: 20px;
+        gap: 24px;
+      }
+      .spec-panel { width: 100%; max-width: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <!-- Mobile prototype -->
+    <div class="phone-wrap">
+      <span class="phone-label">375 × 812 · Mobile Preview</span>
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="toast" id="toast"></div>
+
+          <div class="login-screen">
+            <header class="login-header">
+              <div class="logo-row">
+                <div class="logo-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                  </svg>
+                </div>
+                <span class="logo-text">NovaApp</span>
+              </div>
+              <h1 class="login-title">欢迎回来</h1>
+              <p class="login-subtitle">登录您的账号以继续</p>
+            </header>
+
+            <div class="form-card">
+              <form id="loginForm" novalidate>
+                <div class="field-group">
+                  <label class="field-label" for="account">账号</label>
+                  <div class="input-wrap">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                      <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <input type="text" id="account" placeholder="手机号 / 邮箱 / 用户名" autocomplete="username">
+                  </div>
+                  <div class="field-error" id="accountError">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    请输入账号
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="password">密码</label>
+                  <div class="input-wrap">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    <input type="password" id="password" placeholder="请输入密码" autocomplete="current-password">
+                    <button type="button" class="toggle-pwd" id="togglePwd" aria-label="显示密码">
+                      <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="field-error" id="passwordError">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    密码至少 6 位
+                  </div>
+                </div>
+
+                <div class="remember-row">
+                  <label class="checkbox-wrap">
+                    <input type="checkbox" id="remember">
+                    <span class="checkbox-box">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                    <span class="checkbox-label">记住我</span>
+                  </label>
+                  <a class="forgot-link" id="forgotLink">忘记密码？</a>
+                </div>
+
+                <button type="submit" class="btn-login" id="loginBtn">
+                  <span class="btn-text">登 录</span>
+                  <span class="btn-spinner"><span class="spinner"></span></span>
+                </button>
+              </form>
+
+              <div class="form-footer">
+                <p>还没有账号？<a id="registerLink">立即注册</a></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Success state -->
+          <div class="success-overlay" id="successOverlay">
+            <div class="success-circle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <h2 class="success-title">登录成功</h2>
+            <p class="success-desc">欢迎回来，即将进入首页</p>
+            <button class="btn-back" id="btnBack">返回登录页</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Design specification -->
+    <aside class="spec-panel">
+      <div class="spec-header">
+        <div class="spec-badge">UI Prototype v1.0</div>
+        <h1>移动端登录界面</h1>
+        <p>账号密码登录 · 高保真可交互原型 · 375px 移动端视口</p>
+      </div>
+
+      <div class="spec-body">
+        <section class="spec-section">
+          <h3>设计理念</h3>
+          <ul class="spec-list">
+            <li><strong>渐变品牌感</strong> — 紫罗兰渐变背景建立视觉记忆点，白色卡片承载表单，层次分明</li>
+            <li><strong>一屏完成</strong> — 核心操作区集中，减少滚动，符合移动端快速登录场景</li>
+            <li><strong>微交互反馈</strong> — 输入聚焦、按钮 Loading、成功态切换，提升操作确定性</li>
+          </ul>
+        </section>
+
+        <section class="spec-section">
+          <h3>色彩系统</h3>
+          <div class="color-swatches">
+            <div class="swatch">
+              <div class="swatch-color" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
+              <span class="swatch-label">主渐变</span>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background: #6366f1;"></div>
+              <span class="swatch-label">#6366F1</span>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background: #1a1d26;"></div>
+              <span class="swatch-label">#1A1D26</span>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background: #fafafa; border: 1px solid #e5e7eb;"></div>
+              <span class="swatch-label">输入底</span>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background: #ef4444;"></div>
+              <span class="swatch-label">#EF4444</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="spec-section">
+          <h3>布局规范</h3>
+          <div class="metrics-grid">
+            <div class="metric">
+              <div class="metric-value">375px</div>
+              <div class="metric-label">设计稿宽度</div>
+            </div>
+            <div class="metric">
+              <div class="metric-value">24px</div>
+              <div class="metric-label">水平边距</div>
+            </div>
+            <div class="metric">
+              <div class="metric-value">46px</div>
+              <div class="metric-label">输入框高度</div>
+            </div>
+            <div class="metric">
+              <div class="metric-value">48px</div>
+              <div class="metric-label">主按钮高度</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="spec-section">
+          <h3>交互说明</h3>
+          <div class="interaction-tags">
+            <span class="tag clickable" data-action="focus">输入聚焦</span>
+            <span class="tag clickable" data-action="validate">表单校验</span>
+            <span class="tag clickable" data-action="toggle">密码显隐</span>
+            <span class="tag clickable" data-action="loading">登录 Loading</span>
+            <span class="tag clickable" data-action="success">成功反馈</span>
+            <span class="tag clickable" data-action="toast">Toast 提示</span>
+            <span class="tag clickable" data-action="navigate">跳转注册</span>
+          </div>
+          <ul class="spec-list" style="margin-top: 10px;">
+            <li>空提交 → 红色边框 + 错误文案</li>
+            <li>密码 &lt; 6 位 → 校验拦截</li>
+            <li>登录成功 → 全屏成功动画 → 可返回</li>
+            <li>忘记密码 → Toast 引导提示</li>
+            <li>立即注册 → 跳转注册页 register-prototype.html</li>
+          </ul>
+        </section>
+
+        <section class="spec-section">
+          <h3>字体层级</h3>
+          <ul class="spec-list">
+            <li><strong>标题 26px / Bold</strong> — 欢迎回来</li>
+            <li><strong>按钮 15px / SemiBold</strong> — 登录 CTA</li>
+            <li><strong>输入 14px / Regular</strong> — 表单内容</li>
+            <li><strong>辅助 12px</strong> — 标签、链接、页脚</li>
+          </ul>
+        </section>
+
+        <div class="demo-hint">
+          <strong>💡 体验指引：</strong>在左侧手机中输入任意账号 + 6 位以上密码，点击「登录」查看完整交互流程。点击「立即注册」可跳转至注册页。
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const account = document.getElementById('account');
+    const password = YOUR_SECRET_HERE'password');
+    const accountError = document.getElementById('accountError');
+    const passwordError = document.getElementById('passwordError');
+    const loginBtn = document.getElementById('loginBtn');
+    const togglePwd = document.getElementById('togglePwd');
+    const successOverlay = document.getElementById('successOverlay');
+    const btnBack = document.getElementById('btnBack');
+    const toast = document.getElementById('toast');
+    const forgotLink = document.getElementById('forgotLink');
+    const registerLink = document.getElementById('registerLink');
+
+    let toastTimer;
+
+    function showToast(msg) {
+      clearTimeout(toastTimer);
+      toast.textContent = msg;
+      toast.classList.add('show');
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function validate() {
+      let valid = true;
+      account.classList.remove('error');
+      password.classList.remove('error');
+      accountError.classList.remove('show');
+      passwordError.classList.remove('show');
+
+      if (!account.value.trim()) {
+        account.classList.add('error');
+        accountError.classList.add('show');
+        valid = false;
+      }
+      if (password.value.length < 6) {
+        password.classList.add('error');
+        passwordError.classList.add('show');
+        valid = false;
+      }
+      return valid;
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validate()) {
+        showToast('请检查输入信息');
+        return;
+      }
+      loginBtn.classList.add('loading');
+      setTimeout(() => {
+        loginBtn.classList.remove('loading');
+        successOverlay.classList.add('show');
+      }, 1400);
+    });
+
+    account.addEventListener('input', () => {
+      account.classList.remove('error');
+      accountError.classList.remove('show');
+    });
+
+    password.addEventListener('input', () => {
+      password.classList.remove('error');
+      passwordError.classList.remove('show');
+    });
+
+    let pwdVisible = false;
+    togglePwd.addEventListener('click', () => {
+      pwdVisible = !pwdVisible;
+      password.type = pwdVisible ? 'text' : 'password';
+      document.getElementById('eyeIcon').innerHTML = pwdVisible
+        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>'
+        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    });
+
+    btnBack.addEventListener('click', () => {
+      successOverlay.classList.remove('show');
+      form.reset();
+    });
+
+    forgotLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      showToast('跳转至「找回密码」页面');
+    });
+
+    registerLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.location.href = 'register-prototype.html';
+    });
+
+    document.querySelectorAll('.tag.clickable').forEach(tag => {
+      tag.addEventListener('click', () => {
+        document.querySelectorAll('.tag.clickable').forEach(t => t.classList.remove('active'));
+        tag.classList.add('active');
+        const action = tag.dataset.action;
+        const hints = {
+          focus: '点击输入框查看聚焦高亮效果',
+          validate: '清空字段后点登录，查看校验反馈',
+          toggle: '点击密码框右侧眼睛图标',
+          loading: '输入有效信息后点登录',
+          success: '登录成功后展示全屏成功态',
+          toast: '点击「忘记密码」查看 Toast 提示',
+          navigate: '点击「立即注册」跳转注册页'
+        };
+        showToast(hints[action] || '');
+        if (action === 'focus') account.focus();
+        if (action === 'validate') { account.value = ''; password.value = ''; validate(); }
+        if (action === 'toast') forgotLink.click();
+        if (action === 'navigate') window.location.href = 'register-prototype.html';
+      });
+    });
+  </script>
+</body>
+</html>

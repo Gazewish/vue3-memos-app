@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>备忘录首页 · 原型设计</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-canvas: #f0f2f8;
+      --panel-bg: #ffffff;
+      --text-primary: #1a1d26;
+      --text-secondary: #6b7280;
+      --text-muted: #9ca3af;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-light: #eef2ff;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --border: #e5e7eb;
+      --phone-w: 320px;
+      --phone-h: 640px;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-phone: 0 25px 60px -12px rgba(15, 23, 42, 0.25),
+                      0 0 0 1px rgba(15, 23, 42, 0.06);
+      --shadow-card: 0 4px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+
+    .canvas {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+      height: 100vh;
+      padding: 24px 40px;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 40%, rgba(99, 102, 241, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 60%, rgba(168, 85, 247, 0.06) 0%, transparent 55%),
+        var(--bg-canvas);
+    }
+
+    .phone-wrap {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .phone-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .phone {
+      width: var(--phone-w);
+      height: var(--phone-h);
+      background: #0f0f12;
+      border-radius: 40px;
+      padding: 10px;
+      box-shadow: var(--shadow-phone);
+      position: relative;
+    }
+
+    .phone::before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90px;
+      height: 24px;
+      background: #0f0f12;
+      border-radius: 0 0 16px 16px;
+      z-index: 10;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 32px;
+      overflow: hidden;
+      position: relative;
+      background: #f5f6fa;
+    }
+
+    /* ── Memo Home ── */
+    .memo-app {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .memo-header {
+      padding: 48px 16px 14px;
+      background: linear-gradient(165deg, #667eea 0%, #764ba2 100%);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .memo-header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.15) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 14px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      background: rgba(255,255,255,0.95);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-icon svg { width: 15px; height: 15px; }
+
+    .header-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(8px);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .icon-btn:hover { background: rgba(255,255,255,0.28); }
+    .icon-btn:active { transform: scale(0.92); }
+
+    .search-bar {
+      position: relative;
+      z-index: 1;
+    }
+
+    .search-bar input {
+      width: 100%;
+      height: 36px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.92);
+      padding: 0 12px 0 36px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+      transition: box-shadow 0.2s;
+    }
+
+    .search-bar input::placeholder { color: #b0b7c3; }
+
+    .search-bar input:focus {
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.35);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .memo-stats {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px 0;
+      flex-shrink: 0;
+    }
+
+    .stat-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: #fff;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .stat-chip.active {
+      background: var(--accent-light);
+      color: var(--accent);
+      border-color: rgba(99, 102, 241, 0.25);
+    }
+
+    .memo-grid-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px 80px;
+      scrollbar-width: none;
+    }
+
+    .memo-grid-wrap::-webkit-scrollbar { display: none; }
+
+    .memo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .memo-card {
+      background: #fff;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      min-height: 118px;
+      border: 1px solid rgba(229, 231, 235, 0.8);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .memo-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--card-accent, var(--accent));
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .memo-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.12);
+      border-color: rgba(99, 102, 241, 0.2);
+    }
+
+    .memo-card:hover::before { opacity: 1; }
+
+    .memo-card:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .memo-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-light), 0 4px 16px rgba(99, 102, 241, 0.15);
+    }
+
+    .memo-card.selected::before { opacity: 1; }
+
+    .memo-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      letter-spacing: -0.01em;
+    }
+
+    .memo-card-body {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .memo-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f3f4f6;
+    }
+
+    .memo-card-time {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .memo-card-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--card-accent, var(--accent));
+    }
+
+    /* FAB */
+    .fab {
+      position: absolute;
+      right: 16px;
+      bottom: 20px;
+      width: 52px;
+      height: 52px;
+      border: none;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px var(--accent-glow);
+      transition: transform 0.2s, box-shadow 0.2s;
+      z-index: 5;
+    }
+
+    .fab:hover {
+      transform: scale(1.06);
+      box-shadow: 0 8px 28px var(--accent-glow);
+    }
+
+    .fab:active { transform: scale(0.95); }
+
+    .fab svg { width: 24px; height: 24px; }
+
+    /* Detail sheet */
+    .sheet-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .sheet-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .detail-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 12px 20px 28px;
+      z-index: 21;
+      transform: translateY(100%);
+      transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+      max-height: 75%;
+      overflow-y: auto;
+    }
+
+    .detail-sheet.show { transform: translateY(0); }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      background: #e5e7eb;
+      border-radius: 2px;
+      margin: 0 auto 16px;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .sheet-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .sheet-content {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .sheet-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .sheet-btn {
+      flex: 1;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sheet-btn-outline {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text-secondary);
+    }
+
+    .sheet-btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    .sheet-btn-primary {
+      border: none;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+    }
+
+    /* Add modal */
+    .add-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.98);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      padding: 48px 20px 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .add-modal.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .add-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .add-modal-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .add-field {
+      margin-bottom: 14px;
+    }
+
+    .add-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .add-field input,
+    .add-field textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fafafa;
+    }
+
+    .add-field input:focus,
+    .add-field textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    .add-field textarea {
+      min-height: 120px;
+      resize: none;
+      line-height: 1.55;
+    }
+
+    .btn-save {
+      margin-top: auto;
+      height: 46px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 16px var(--accent-glow);
+      transition: transform 0.15s;
+    }
+
+    .btn-save:hover { transform: translateY(-1px); }
+    .btn-save:active { transform: translateY(0); }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 13px;
+      display: none;
+    }
+
+    .empty-state.show { display: block; }
+
+    .toast {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(26, 29, 38, 0.92);
+      color: #fff;
+      font-size: 12px;
+      padding: 8px 16px;
+      border-radius: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s;
+      z-index: 30;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Spec panel */
+    .spec-panel {
+      width: 380px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      background: var(--panel-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .spec-panel::-webkit-scrollbar { width: 4px; }
+    .spec-panel::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+    .spec-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #fafbff 0%, #fff 100%);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    .spec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    .spec-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    .spec-header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .spec-header p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .spec-body { padding: 16px 24px 20px; }
+
+    .spec-section { margin-bottom: 18px; }
+    .spec-section:last-child { margin-bottom: 0; }
+
+    .spec-section h3 {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spec-section h3::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .spec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .spec-list li {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .spec-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 5px;
+      height: 5px;
+      background: var(--accent);
+      border-radius: 50%;
+      opacity: 0.6;
+    }
+
+    .spec-list li strong { color: var(--text-primary); font-weight: 600; }
+
+    .layout-diagram {
+      background: #f9fafb;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      font-family: monospace;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .metric {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .metric-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .metric-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .interaction-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #f3f4f6;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .demo-hint {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      color: #92400e;
+      line-height: 1.5;
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .demo-hint strong { font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .canvas {
+        flex-direction: column;
+        overflow-y: auto;
+        height: auto;
+        min-height: 100vh;
+        padding: 20px;
+        gap: 24px;
+      }
+      .spec-panel { width: 100%; max-width: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="phone-wrap">
+      <span class="phone-label">375 × 812 · Mobile Preview</span>
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="toast" id="toast"></div>
+
+          <div class="memo-app">
+            <header class="memo-header">
+              <div class="header-top">
+                <div class="header-brand">
+                  <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                      <polyline points="14 2 14 8 20 8"/>
+                      <line x1="16" y1="13" x2="8" y2="13"/>
+                      <line x1="16" y1="17" x2="8" y2="17"/>
+                    </svg>
+                  </div>
+                  <h1 class="header-title">我的备忘录</h1>
+                </div>
+                <div class="header-actions">
+                  <button class="icon-btn" id="sortBtn" aria-label="排序">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="12" y2="18"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="search-bar">
+                <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="searchInput" placeholder="搜索备忘录...">
+              </div>
+            </header>
+
+            <div class="memo-stats">
+              <span class="stat-chip active" data-filter="all">全部</span>
+              <span class="stat-chip" data-filter="recent">最近</span>
+              <span class="stat-chip" data-filter="work">工作</span>
+              <span class="stat-chip" data-filter="life">生活</span>
+            </div>
+
+            <div class="memo-grid-wrap">
+              <div class="memo-grid" id="memoGrid"></div>
+              <div class="empty-state" id="emptyState">
+                暂无匹配的备忘录<br>点击右下角 + 创建一条
+              </div>
+            </div>
+
+            <button class="fab" id="fabBtn" aria-label="新建备忘录">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Detail sheet -->
+          <div class="sheet-overlay" id="sheetOverlay"></div>
+          <div class="detail-sheet" id="detailSheet">
+            <div class="sheet-handle"></div>
+            <h2 class="sheet-title" id="sheetTitle"></h2>
+            <p class="sheet-meta" id="sheetMeta"></p>
+            <p class="sheet-content" id="sheetContent"></p>
+            <div class="sheet-actions">
+              <button class="sheet-btn sheet-btn-outline" id="sheetClose">关闭</button>
+              <button class="sheet-btn sheet-btn-primary" id="sheetEdit">编辑</button>
+            </div>
+          </div>
+
+          <!-- Add modal -->
+          <div class="add-modal" id="addModal">
+            <div class="add-modal-header">
+              <h2>新建备忘录</h2>
+              <button class="icon-btn" id="closeAdd" style="background: var(--accent-light); color: var(--accent);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <div class="add-field">
+              <label for="newTitle">标题</label>
+              <input type="text" id="newTitle" placeholder="输入标题">
+            </div>
+            <div class="add-field">
+              <label for="newContent">内容</label>
+              <textarea id="newContent" placeholder="输入备忘录内容..."></textarea>
+            </div>
+            <button class="btn-save" id="saveMemo">保 存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="spec-panel">
+      <div class="spec-header">
+        <div class="spec-badge">UI Prototype v1.0</div>
+        <h1>备忘录首页</h1>
+        <p>双列卡片网格 · 与登录页统一视觉 · 375px 移动端视口</p>
+      </div>
+
+      <div class="spec-body">
+        <section class="spec-section">
+          <h3>布局结构（草图还原）</h3>
+          <div class="layout-diagram">
+┌─────────┬─────────┐<br>
+│ 标题    │ 标题    │<br>
+│ 内容... │ 内容... │<br>
+├─────────┼─────────┤<br>
+│ 卡片    │ 卡片    │  ← 双列网格<br>
+│  ...    │  ...    │<br>
+└─────────┴──────[+]┘  ← FAB 悬浮
+          </div>
+          <ul class="spec-list" style="margin-top: 10px;">
+            <li><strong>双列网格</strong> — 2 列等宽，间距 10px，卡片最小高度 118px</li>
+            <li><strong>卡片内容</strong> — 标题 2 行截断 + 正文 4 行预览</li>
+            <li><strong>FAB 按钮</strong> — 右下角固定，52px 圆形渐变主色</li>
+          </ul>
+        </section>
+
+        <section class="spec-section">
+          <h3>视觉一致性</h3>
+          <ul class="spec-list">
+            <li><strong>品牌色</strong> — #6366F1 主色 + 紫罗兰渐变顶栏</li>
+            <li><strong>圆角</strong> — 卡片 14px / 按钮 10px，与登录页统一</li>
+            <li><strong>阴影</strong> — 轻阴影卡片 + 悬浮 FAB 光晕</li>
+            <li><strong>字体</strong> — DM Sans，标题 13px Bold / 正文 11px</li>
+          </ul>
+        </section>
+
+        <section class="spec-section">
+          <h3>布局规范</h3>
+          <div class="metrics-grid">
+            <div class="metric">
+              <div class="metric-value">2 列</div>
+              <div class="metric-label">Grid 布局</div>
+            </div>
+            <div class="metric">
+              <div class="metric-value">10px</div>
+              <div class="metric-label">卡片间距</div>
+            </div>
+            <div class="metric">
+              <div class="metric-value">52px</div>
+              <div class="metric-label">FAB 尺寸</div>
+            </div>
+            <div class="metric">
+              <div class="metric-value">12px</div>
+              <div class="metric-label">页面边距</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="spec-section">
+          <h3>交互说明</h3>
+          <div class="interaction-tags">
+            <span class="tag">卡片点击</span>
+            <span class="tag">底部抽屉</span>
+            <span class="tag">新建备忘录</span>
+            <span class="tag">搜索过滤</span>
+            <span class="tag">分类筛选</span>
+          </div>
+          <ul class="spec-list" style="margin-top: 10px;">
+            <li>点击卡片 → 底部抽屉展示详情</li>
+            <li>点击 FAB → 全屏新建表单</li>
+            <li>搜索框 → 实时过滤标题/内容</li>
+            <li>卡片 Hover → 上浮 + 顶部色条</li>
+          </ul>
+        </section>
+
+        <div class="demo-hint">
+          <strong>💡 体验指引：</strong>点击任意备忘录卡片查看详情，点右下角 + 新建一条。试试搜索框和顶部分类标签筛选。
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const ACCENTS = ['#6366f1', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#3b82f6'];
+
+    let memos = [
+      { id: 1, title: '周末购物清单', content: '牛奶、鸡蛋、面包、水果、蔬菜。记得买洗衣液和纸巾，顺便去花店买束花。', time: '今天 09:30', tag: 'life' },
+      { id: 2, title: '项目进度会议', content: '周三下午 3 点产品评审，需准备原型稿和设计说明文档，确认开发排期。', time: '今天 08:15', tag: 'work' },
+      { id: 3, title: '读书笔记', content: '《设计心理学》第三章：好的设计应该是直观的，用户不需要思考就能理解如何使用。', time: '昨天 21:00', tag: 'life' },
+      { id: 4, title: '健身计划', content: '周一三五：跑步 30 分钟。周二四：力量训练。周末休息或瑜伽。', time: '昨天 18:40', tag: 'life' },
+      { id: 5, title: 'API 接口对接', content: '登录接口 /api/auth/login，注册 /api/auth/register，备忘录 CRUD /api/memos/*', time: '3月18日', tag: 'work' },
+      { id: 6, title: '旅行灵感', content: '京都、大阪、奈良。春季赏樱，住民宿，体验茶道和和服。', time: '3月17日', tag: 'life' },
+      { id: 7, title: '待办事项', content: '回复邮件、整理桌面、更新简历、预约牙医、还图书馆的书。', time: '3月16日', tag: 'work' },
+      { id: 8, title: '灵感片段', content: '移动端首页采用卡片瀑布流，FAB 放右下角，顶部搜索 + 分类标签。', time: '3月15日', tag: 'work' },
+    ];
+
+    let currentFilter = 'all';
+    let searchQuery = '';
+    let selectedId = null;
+    let toastTimer;
+
+    const memoGrid = document.getElementById('memoGrid');
+    const emptyState = document.getElementById('emptyState');
+    const toast = document.getElementById('toast');
+    const sheetOverlay = document.getElementById('sheetOverlay');
+    const detailSheet = document.getElementById('detailSheet');
+    const addModal = document.getElementById('addModal');
+
+    function showToast(msg) {
+      clearTimeout(toastTimer);
+      toast.textContent = msg;
+      toast.classList.add('show');
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function getFilteredMemos() {
+      return memos.filter(m => {
+        const matchFilter = currentFilter === 'all' || m.tag === currentFilter ||
+          (currentFilter === 'recent' && (m.time.includes('今天') || m.time.includes('昨天')));
+        const q = searchQuery.toLowerCase();
+        const matchSearch = !q || m.title.toLowerCase().includes(q) || m.content.toLowerCase().includes(q);
+        return matchFilter && matchSearch;
+      });
+    }
+
+    function renderMemos() {
+      const list = getFilteredMemos();
+      memoGrid.innerHTML = '';
+      emptyState.classList.toggle('show', list.length === 0);
+
+      list.forEach((memo, i) => {
+        const card = document.createElement('div');
+        card.className = 'memo-card' + (selectedId === memo.id ? ' selected' : '');
+        card.style.setProperty('--card-accent', ACCENTS[i % ACCENTS.length]);
+        card.innerHTML = `
+          <h3 class="memo-card-title">${memo.title}</h3>
+          <p class="memo-card-body">${memo.content}</p>
+          <div class="memo-card-meta">
+            <span class="memo-card-time">${memo.time}</span>
+            <span class="memo-card-dot"></span>
+          </div>
+        `;
+        card.addEventListener('click', () => openDetail(memo));
+        memoGrid.appendChild(card);
+      });
+    }
+
+    function openDetail(memo) {
+      selectedId = memo.id;
+      renderMemos();
+      document.getElementById('sheetTitle').textContent = memo.title;
+      document.getElementById('sheetMeta').textContent = memo.time;
+      document.getElementById('sheetContent').textContent = memo.content;
+      sheetOverlay.classList.add('show');
+      detailSheet.classList.add('show');
+    }
+
+    function closeDetail() {
+      selectedId = null;
+      sheetOverlay.classList.remove('show');
+      detailSheet.classList.remove('show');
+      renderMemos();
+    }
+
+    function openAdd() {
+      document.getElementById('newTitle').value = '';
+      document.getElementById('newContent').value = '';
+      addModal.classList.add('show');
+    }
+
+    function closeAdd() {
+      addModal.classList.remove('show');
+    }
+
+    document.getElementById('fabBtn').addEventListener('click', openAdd);
+    document.getElementById('closeAdd').addEventListener('click', closeAdd);
+
+    document.getElementById('saveMemo').addEventListener('click', () => {
+      const title = document.getElementById('newTitle').value.trim();
+      const content = document.getElementById('newContent').value.trim();
+      if (!title) { showToast('请输入标题'); return; }
+      memos.unshift({
+        id: Date.now(),
+        title,
+        content: content || '（无内容）',
+        time: '刚刚',
+        tag: 'life'
+      });
+      closeAdd();
+      renderMemos();
+      showToast('备忘录已创建');
+    });
+
+    document.getElementById('sheetOverlay').addEventListener('click', closeDetail);
+    document.getElementById('sheetClose').addEventListener('click', closeDetail);
+    document.getElementById('sheetEdit').addEventListener('click', () => {
+      showToast('进入编辑模式（原型演示）');
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderMemos();
+    });
+
+    document.querySelectorAll('.stat-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.stat-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentFilter = chip.dataset.filter;
+        renderMemos();
+      });
+    });
+
+    document.getElementById('sortBtn').addEventListener('click', () => {
+      memos.reverse();
+      renderMemos();
+      showToast('已切换排序');
+    });
+
+    renderMemos();
+  </script>
+</body>
+</html>
